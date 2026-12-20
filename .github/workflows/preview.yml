@@ -1,0 +1,80 @@
+name: Preview and tests
+
+# Builds the app, runs it in mock mode (no API keys, no cost) and records the browser
+# walking through a dub. Open a run and download the "app-preview" artifact to watch it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/e2e_ui/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+            tests/requirements.txt
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install backend and test dependencies
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -r backend/requirements.txt -r backend/requirements-dev.txt -r tests/requirements.txt
+
+      - name: Backend unit tests
+        working-directory: backend
+        env:
+          DUBBING_MOCK: "1"
+        run: .venv/bin/python -m pytest -q
+
+      - name: Install frontend and browser-test dependencies
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix tests/e2e_ui
+          npx --prefix tests/e2e_ui playwright install --with-deps chromium
+
+      - name: Run the app in mock mode and record the browser
+        working-directory: tests/e2e_ui
+        env:
+          CI: "1"
+          RECORD: "1"
+        run: npx playwright test
+
+      - name: Upload the recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-preview
+          path: |
+            tests/e2e_ui/test-results/
+            tests/e2e_ui/playwright-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## App preview"
+            echo "Download the **app-preview** artifact below: videos (.webm) and screenshots (.png) of the real interface running in mock mode, and an HTML report (open \`playwright-report/index.html\`)."
+            echo "Mock mode uses placeholder voices, so it shows the interface and flow, not real dubbing quality."
+          } >> "$GITHUB_STEP_SUMMARY"

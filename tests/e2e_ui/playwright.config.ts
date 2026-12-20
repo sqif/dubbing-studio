@@ -38,8 +38,9 @@ export default defineConfig({
   use: {
     baseURL: APP_URL,
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'off',
+    // RECORD=1 (used by the GitHub Actions preview) saves a screenshot and a video of every test
+    screenshot: process.env.RECORD ? 'on' : 'only-on-failure',
+    video: process.env.RECORD ? 'on' : 'off',
     actionTimeout: 30_000,
     navigationTimeout: 120_000,
   },
