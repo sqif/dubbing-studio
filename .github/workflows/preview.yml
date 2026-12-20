@@ -59,14 +59,36 @@ jobs:
           RECORD: "1"
         run: npx playwright test
 
-      - name: Upload the recording
+      - name: Make one playable video and screenshots
+        if: always()
+        run: |
+          mkdir -p preview
+          i=0
+          for d in tests/e2e_ui/test-results/*/; do
+            [ -f "${d}video.webm" ] || continue
+            i=$((i+1))
+            ffmpeg -y -loglevel error -i "${d}video.webm" -vf "scale=800:450,fps=25,format=yuv420p" -c:v libx264 -preset veryfast -crf 26 -an "preview/part$i.mp4"
+            [ -f "${d}test-finished-1.png" ] && cp "${d}test-finished-1.png" "preview/screenshot-$i.png"
+          done
+          for f in $(ls preview/part*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > preview/list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i preview/list.txt -c copy preview/app-walkthrough.mp4
+          rm -f preview/part*.mp4 preview/list.txt
+
+      - name: Upload the walkthrough (MP4 and screenshots)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: app-preview
-          path: |
-            tests/e2e_ui/test-results/
-            tests/e2e_ui/playwright-report/
+          name: app-walkthrough
+          path: preview/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload the full test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: tests/e2e_ui/playwright-report/
           retention-days: 30
           if-no-files-found: warn
 
@@ -75,6 +97,6 @@ jobs:
         run: |
           {
             echo "## App preview"
-            echo "Download the **app-preview** artifact below: videos (.webm) and screenshots (.png) of the real interface running in mock mode, and an HTML report (open \`playwright-report/index.html\`)."
+            echo "Download **app-walkthrough** below and unzip it: \`app-walkthrough.mp4\` is a normal video of the real interface running in mock mode, and the \`.png\` files are screenshots."
             echo "Mock mode uses placeholder voices, so it shows the interface and flow, not real dubbing quality."
           } >> "$GITHUB_STEP_SUMMARY"
