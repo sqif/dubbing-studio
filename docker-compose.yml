@@ -1,0 +1,88 @@
+# Run the whole app on a Linux server with Docker Compose.
+#
+#   cp backend/.env.example backend/.env     # then add the API keys, or set DUBBING_MOCK=1
+#   docker compose up -d --build
+#   open http://localhost:3000
+#
+# Services: backend (API on :8000), worker (runs the dubbing jobs from the queue; scale it with
+# `docker compose up -d --scale worker=2`), frontend (Next.js on :3000). Jobs, results and jobs.db
+# live in the named volume `dubbing-data`, mounted at /data in backend and worker.
+#
+# Serving it under real host names (e.g. behind a reverse proxy with HTTPS):
+#   - NEXT_PUBLIC_API_URL: the address the BROWSER uses to reach the API, e.g. https://api.example.com.
+#     It is baked into the frontend when it is built: set it in the shell or in a .env file next to
+#     this file, then `docker compose build frontend`.
+#   - CORS_ORIGINS in backend/.env: the frontend's address, e.g. https://dub.example.com.
+
+name: dubbing
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: deploy/backend.Dockerfile
+    args:
+      INSTALL_LOCAL_MODELS: ${INSTALL_LOCAL_MODELS:-0}
+  env_file: backend/.env
+  environment:
+    # These win over backend/.env, so a .env written for local development still works here.
+    DATA_DIR: /data
+    EMBEDDED_WORKER: "0"
+    FFMPEG_PATH: ffmpeg
+    FFPROBE_PATH: ffprobe
+  volumes:
+    - dubbing-data:/data
+  restart: unless-stopped
+
+services:
+  backend:
+    <<: *backend
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    # --- Optional: local models on an NVIDIA GPU ------------------------------------------------
+    # Runs Demucs (voice/background separation) and/or Wav2Lip (lip-sync) on this server instead
+    # of Replicate. Only the worker runs pipeline steps, so only the worker needs the GPU.
+    #   1. Install the NVIDIA driver and the NVIDIA Container Toolkit on the host.
+    #   2. Build with the local model packages:  INSTALL_LOCAL_MODELS=1 docker compose build
+    #   3. In backend/.env: SEPARATION_PROVIDER=demucs and/or LIPSYNC_PROVIDER=wav2lip, plus
+    #      WAV2LIP_DIR=/opt/wav2lip and WAV2LIP_CHECKPOINT=/opt/wav2lip/checkpoints/wav2lip_gan.pth
+    #      (a Wav2Lip checkout with its checkpoint in ./wav2lip next to this file).
+    #   4. Uncomment the block below (it replaces the volumes list above, so it repeats dubbing-data).
+    # volumes:
+    #   - dubbing-data:/data
+    #   - ./wav2lip:/opt/wav2lip:ro
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dubbing-data:

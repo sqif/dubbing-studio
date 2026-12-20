@@ -1,0 +1,17 @@
+# Backend runtime dependencies (Python 3.11+; tested target is 3.13).
+# FFmpeg and ffprobe are NOT pip packages: install them separately and put them on PATH.
+
+fastapi>=0.120
+# FileResponse serves HTTP Range requests natively since Starlette 0.39; 0.49.1 fixes a
+# Range-header parsing vulnerability (CVE-2025-62727), so that is the floor.
+starlette>=0.49.1
+uvicorn>=0.32
+python-multipart>=0.0.18
+pydantic>=2.9
+pydantic-settings>=2.6
+httpx>=0.27
+anthropic>=2.23.0
+replicate>=1.0.4
+numpy>=2.1
+# OpenCV 5 dropped cv2.CascadeClassifier (the Haar face detector used in app/faces.py).
+opencv-python-headless>=4.10.0.84,<5

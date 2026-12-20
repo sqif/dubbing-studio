@@ -1,0 +1,5 @@
+# API end-to-end tests and the five-language sample-run script.
+# The backend's own requirements must be installed in the same interpreter
+# (or point E2E_BACKEND_PYTHON at the backend's virtualenv).
+pytest>=8.0
+httpx>=0.27

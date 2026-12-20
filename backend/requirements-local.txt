@@ -1,0 +1,11 @@
+# Optional: run voice separation and speech-to-text on this machine instead of hosted APIs.
+#   SEPARATION_PROVIDER=demucs   -> demucs (htdemucs). Slow on CPU (several x real time); fast on an NVIDIA GPU.
+#   STT_PROVIDER=whisper_local   -> faster-whisper. Runs on CPU (WHISPER_MODEL=small is a good default).
+# For a CUDA build of torch, install it from https://pytorch.org first, then this file.
+-r requirements.txt
+
+# demucs 4.0.1 saves stems with torchaudio.save, which torchaudio 2.9 removed, so stay below 2.9.
+torch>=2.5,<2.9
+torchaudio>=2.5,<2.9
+demucs>=4.0.1
+faster-whisper>=1.1

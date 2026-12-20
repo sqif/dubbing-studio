@@ -1,0 +1,449 @@
+/* ------------------------------------------------------------------ */
+/* Design tokens (light, then dark)                                    */
+/* ------------------------------------------------------------------ */
+
+/* Palette: cool stone paper, film-lab teal ink, one brass accent for what is active. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #e9ecea;
+  --surface: #f7f8f6;
+  --surface-2: #eef1ef;
+  --text: #1a2228;
+  --text-muted: #56626a;
+  --border: #d3d9d6;
+  --border-strong: #a9b3b0;
+
+  --accent: #1f4e56;
+  --accent-hover: #163c43;
+  --accent-soft: #e1eae9;
+  --accent-contrast: #f7f8f6;
+
+  --brass: #9a7433;
+  --brass-soft: #f1e8d6;
+  --screen: #161c20;
+  --screen-text: #eef1ef;
+
+  --success: #2f6b46;
+  --success-soft: #e3eee6;
+  --danger: #9b2c2c;
+  --danger-soft: #f6e6e4;
+  --danger-border: #e2bab5;
+  --warning: #7a5a12;
+  --warning-soft: #f5edd9;
+  --warning-border: #dfcc9e;
+
+  --focus: #1f4e56;
+  --shadow: 0 1px 0 rgb(26 34 40 / 0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --font-display: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "Iowan Old Style",
+    Georgia, serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
+    "Noto Sans", Arial, sans-serif;
+  --font-arabic: "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial,
+    sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171c1f;
+    --surface: #1e2427;
+    --surface-2: #242b2f;
+    --text: #e4e8e6;
+    --text-muted: #9ba7a5;
+    --border: #313a3e;
+    --border-strong: #4a5559;
+
+    --accent: #8cbcbd;
+    --accent-hover: #a7cfcf;
+    --accent-soft: #23353a;
+    --accent-contrast: #14191c;
+
+    --brass: #cfa862;
+    --brass-soft: #3a3121;
+    --screen: #0f1315;
+    --screen-text: #e9ecea;
+
+    --success: #7fc49a;
+    --success-soft: #1b2e24;
+    --danger: #e59a92;
+    --danger-soft: #362020;
+    --danger-border: #6a3532;
+    --warning: #d8b56a;
+    --warning-soft: #332a18;
+    --warning-border: #5f4d27;
+
+    --focus: #a7cfcf;
+    --shadow: none;
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Theme: Voice wave (bright audio tool: violet for the original voice, mint for the dub) */
+/* ------------------------------------------------------------------ */
+:root[data-theme="wave"] {
+  --bg: #f4f2fb;
+  --surface: #ffffff;
+  --surface-2: #f0edfa;
+  --text: #1d1640;
+  --text-muted: #5d5878;
+  --border: #e2ddf3;
+  --border-strong: #bdb4e0;
+  --accent: #5b3df0;
+  --accent-hover: #4a2fd6;
+  --accent-soft: #ece7ff;
+  --accent-contrast: #ffffff;
+  --brass: #12a982;
+  --brass-soft: #e0f7ef;
+  --focus: #5b3df0;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --wave-a: #6c4cf5;
+  --wave-b: #22c39a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="wave"] {
+    --bg: #120f24;
+    --surface: #1b1733;
+    --surface-2: #231e40;
+    --text: #efedfb;
+    --text-muted: #aaa4cc;
+    --border: #2f2953;
+    --border-strong: #4a4280;
+    --accent: #a08cff;
+    --accent-hover: #b6a6ff;
+    --accent-soft: #2a2356;
+    --accent-contrast: #120f24;
+    --brass: #4fe0b8;
+    --brass-soft: #143a33;
+    --focus: #b6a6ff;
+    --wave-a: #8f78ff;
+    --wave-b: #3ddcb1;
+  }
+}
+
+[data-theme="wave"] h1,
+[data-theme="wave"] h2,
+[data-theme="wave"] h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="wave"] .btn {
+  border-radius: 999px;
+}
+
+[data-theme="wave"] .brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="wave"] .brand__mark {
+  width: 1.1rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--wave-a) 50%, var(--wave-b) 50%);
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Arabic (and any other text tagged lang="ar") gets a font with good Arabic glyphs. */
+:lang(ar) {
+  font-family: var(--font-arabic);
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.page-main {
+  flex: 1 0 auto;
+  padding-block: clamp(1.5rem, 4vw, 2.75rem) 3rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons (shared by every page)                                      */
+/* ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn--primary:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.btn--secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn--ghost {
+  min-height: 2.25rem;
+  padding-inline: 0.6rem;
+  background: transparent;
+  color: var(--accent);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.btn--lg {
+  min-height: 3.25rem;
+  padding: 0.8rem 1.6rem;
+  font-size: 1.05rem;
+}
+
+.btn--sm {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Site header and footer                                              */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.brand__mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--brass);
+  transform: translateY(-0.1rem);
+}
+
+.site-header__tagline {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .site-header__tagline {
+    display: none;
+  }
+}
+
+.site-footer {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding-block: 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.site-footer p {
+  max-width: 44rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
