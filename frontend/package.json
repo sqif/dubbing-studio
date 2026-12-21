@@ -5,6 +5,7 @@
   "description": "Next.js frontend for the video dubbing + lip-sync app",
   "scripts": {
     "dev": "next dev -p 3000",
+    "build:demo": "node scripts/build-demo.mjs",
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit"

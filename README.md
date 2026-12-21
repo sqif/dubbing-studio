@@ -147,3 +147,9 @@ backend\.venv\Scripts\python.exe tests\scripts\run_sample_all_languages.py --vid
 It writes `sample-run\report.md` with, per language: status, line offsets (pass if every line starts
 and ends within 0.3 s), resolution check, lip-sync coverage, time taken, and the output files. Watch the
 MP4s yourself for translation quality and how well the lips match: no script can judge those.
+
+## Live demo
+
+A static demo of the interface with one finished English to Arabic dub is published with GitHub Pages
+(https://sqif.github.io/dubbing-studio/). It has no backend and uploading is switched off. To rebuild it:
+`cd frontend; npm run build:demo` (output in `frontend/.next-demo`).

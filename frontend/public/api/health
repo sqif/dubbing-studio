@@ -1,0 +1,1 @@
+{"status": "ok", "mock": false, "providers": {}, "limits": {"max_upload_mb": 500, "max_duration_sec": 300}}
