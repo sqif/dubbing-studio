@@ -54,6 +54,9 @@ def check_configuration(settings: Settings) -> dict[str, str]:
     if names["separation"] == "demucs" and importlib.util.find_spec("demucs") is None:
         raise DubbingError("INTERNAL_ERROR", "SEPARATION_PROVIDER=demucs needs the demucs package: "
                                              "pip install -r requirements-local.txt")
+    if names["tts"] == "xtts" and importlib.util.find_spec("TTS") is None:
+        raise DubbingError("INTERNAL_ERROR", "TTS_PROVIDER=xtts needs the coqui-tts package: "
+                                             "pip install -r requirements-xtts.txt")
     if names["stt"] == "whisper_local" and importlib.util.find_spec("faster_whisper") is None:
         raise DubbingError("INTERNAL_ERROR", "STT_PROVIDER=whisper_local needs faster-whisper: "
                                              "pip install -r requirements-local.txt")
@@ -127,6 +130,9 @@ def build_providers(settings: Settings, job_id: str) -> Providers:
     if names["tts"] == "mock":
         from .mock import MockTts
         tts: TtsProvider = MockTts()
+    elif names["tts"] == "xtts":
+        from .xtts import XttsTts
+        tts = XttsTts(device=settings.xtts_device)
     else:
         from .tts import ElevenLabsTts
         presets = [v.strip() for v in settings.elevenlabs_preset_voices.split(",") if v.strip()]

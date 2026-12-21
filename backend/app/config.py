@@ -12,7 +12,7 @@ PROVIDER_CHOICES: dict[str, tuple[str, ...]] = {
     "separation": ("replicate", "demucs", "none", "mock"),
     "stt": ("elevenlabs", "whisper_local", "mock"),
     "translation": ("anthropic", "mock"),
-    "tts": ("elevenlabs", "mock"),
+    "tts": ("elevenlabs", "xtts", "mock"),
     "lipsync": ("replicate", "wav2lip", "none", "mock"),
 }
 
@@ -44,8 +44,10 @@ class Settings(BaseSettings):
     stt_provider: str = "elevenlabs"
     translation_provider: str = "anthropic"
     tts_provider: str = "elevenlabs"
+    xtts_device: str = "cpu"  # TTS_PROVIDER=xtts runs here; "cuda" if you have an NVIDIA GPU
     lipsync_provider: str = "replicate"
     voice_cloning: bool = True
+    pitch_mode: str = "fixed"  # "fixed": one pitch for the whole video (the speaker's average); "line": follow each line
     pitch_match: bool = True  # stock voices: pick the closest one and match the speaker's pitch
 
     anthropic_api_key: str | None = None

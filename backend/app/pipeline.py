@@ -327,8 +327,10 @@ class JobRunner:
                 if spk in profiles and providers.tts.uses_stock_voice(spk):
                     produced = voice_match.profile(clip, SR)
                     target_line = line_targets.get(_seg.index)
-                    # this line's own pitch when it can be measured, else the speaker's overall pitch
-                    target_prof = (target_line if target_line is not None and target_line.voiced_frames >= 15
+                    # "fixed" (default): every line goes to the speaker's average pitch, so it stays constant;
+                    # "line": this line's own pitch when it can be measured
+                    follow_line = self.settings.pitch_mode == "line"
+                    target_prof = (target_line if follow_line and target_line is not None and target_line.voiced_frames >= 15
                                    else profiles[spk])
                     ratio = voice_match.shift_ratio(target_prof, produced) if produced else None
                     if produced:

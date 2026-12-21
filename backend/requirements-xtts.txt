@@ -1,0 +1,6 @@
+# Optional: free local voice cloning (TTS_PROVIDER=xtts). About 2-3 GB including the model.
+# XTTS-v2 is licensed for non-commercial use (https://coqui.ai/cpml).
+-r requirements.txt
+coqui-tts>=0.27
+torch
+torchaudio
